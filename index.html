@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Física en Acción: El Reto de las Fuerzas</title>
+
+<!-- CSS: diseño, animaciones y adaptación a celulares -->
+<style>
+  :root{
+    --azul:#1e3c72;
+    --morado:#7b2ff7;
+    --cian:#00d4ff;
+    --verde:#22c55e;
+    --rojo:#ef4444;
+    --amarillo:#facc15;
+    --blanco:#ffffff;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+
+  body{
+    font-family:'Segoe UI', Arial, sans-serif;
+    background:linear-gradient(135deg,#0f172a,#1e3c72,#7b2ff7);
+    color:var(--blanco);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  .pantalla{
+    display:none;
+    min-height:100vh;
+    padding:16px;
+    animation:aparecer .5s ease;
+  }
+
+  .pantalla.activa{display:flex; flex-direction:column; align-items:center;}
+
+  @keyframes aparecer{
+    from{opacity:0; transform:translateY(15px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .tarjeta{
+    background:rgba(255,255,255,.10);
+    border:2px solid rgba(255,255,255,.25);
+    border-radius:20px;
+    padding:20px;
+    width:100%;
+    max-width:900px;
+    box-shadow:0 15px 40px rgba(0,0,0,.35);
+    backdrop-filter:blur(8px);
+    text-align:center;
+  }
+
+  h1{
+    font-size:clamp(1.7rem,5vw,3rem);
+    text-transform:uppercase;
+    letter-spacing:2px;
+    margin-bottom:10px;
+    text-shadow:0 0 18px var(--cian);
+    animation:brillo 2.5s infinite alternate;
+  }
+
+  @keyframes brillo{
+    from{text-shadow:0 0 10px var(--cian);}
+    to{text-shadow:0 0 25px var(--morado);}
+  }
+
+  h2{font-size:clamp(1.2rem,3.5vw,1.8rem); margin-bottom:12px;}
+  p{line-height:1.5; font-size:clamp(.95rem,2.6vw,1.1rem);}
+
+  .boton{
+    display:inline-block;
+    margin:8px 5px;
+    padding:14px 26px;
+    font-size:1rem;
+    font-weight:bold;
+    border:none;
+    border-radius:50px;
+    cursor:pointer;
+    color:#fff;
+    background:linear-gradient(90deg,var(--morado),var(--cian));
+    box-shadow:0 8px 20px rgba(0,212,255,.35);
+    transition:transform .15s, box-shadow .15s;
+  }
+
+  .boton:hover{transform:translateY(-3px); box-shadow:0 12px 25px rgba(0,212,255,.55);}
+  .boton:active{transform:scale(.96);}
+  .boton.verde{background:linear-gradient(90deg,#16a34a,#22c55e);}
+  .boton.rojo{background:linear-gradient(90deg,#dc2626,#ef4444);}
+  .boton.amarillo{background:linear-gradient(90deg,#ca8a04,#facc15); color:#111;}
+
+  .marcador{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:12px;
+    font-weight:bold;
+  }
+
+  .chip{
+    background:rgba(0,0,0,.35);
+    border:1px solid rgba(255,255,255,.25);
+    padding:8px 14px;
+    border-radius:50px;
+    font-size:.9rem;
+  }
+
+  .barra{
+    width:100%;
+    height:16px;
+    background:rgba(255,255,255,.2);
+    border-radius:50px;
+    overflow:hidden;
+    margin:10px 0 18px;
+  }
+
+  .barra-interna{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--cian),var(--verde));
+    transition:width .4s ease;
+  }
+
+  #lienzo{
+    width:100%;
+    max-width:900px;
+    height:min(58vh,480px);
+    border-radius:18px;
+    border:3px solid rgba(255,255,255,.3);
+    background:linear-gradient(180deg,#0b1220,#1e3c72);
+    display:block;
+    touch-action:none;
+  }
+
+  .controles{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    margin-top:14px;
+    flex-wrap:wrap;
+  }
+
+  .boton-control{
+    width:78px;
+    height:78px;
+    border-radius:50%;
+    border:3px solid rgba(255,255,255,.4);
+    background:rgba(255,255,255,.15);
+    color:#fff;
+    font-size:2rem;
+    font-weight:bold;
+    cursor:pointer;
+    user-select:none;
+  }
+
+  .boton-control:active{background:var(--cian); color:#111;}
+
+  .opciones{display:grid; gap:12px; margin-top:18px;}
+
+  .opcion{
+    padding:14px;
+    border-radius:14px;
+    border:2px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,.10);
+    color:#fff;
+    font-size:1rem;
+    cursor:pointer;
+    transition:.2s;
+    text-align:left;
+  }
+
+  .opcion:hover{background:rgba(255,255,255,.22);}
+  .opcion.correcta{background:var(--verde); border-color:var(--verde);}
+  .opcion.incorrecta{background:var(--rojo); border-color:var(--rojo);}
+
+  .mensaje{
+    min-height:48px;
+    margin-top:14px;
+    font-weight:bold;
+    font-size:1rem;
+  }
+
+  .correcto{color:var(--verde);}
+  .incorrecto{color:#ff8a8a;}
+
+  .panel-fisica{
+    margin-top:14px;
+    padding:14px;
+    border-radius:14px;
+    background:rgba(0,0,0,.3);
+    border-left:5px solid var(--cian);
+    text-align:left;
+  }
+
+  .formula{
+    font-size:1.3rem;
+    font-weight:bold;
+    color:var(--amarillo);
+    margin:6px 0;
+  }
+
+  .lista{list-style:none; text-align:left; margin-top:10px;}
+  .lista li{margin:8px 0; padding-left:22px; position:relative;}
+  .lista li::before{content:"⚡"; position:absolute; left:0;}
+
+  .oculto{display:none !important;}
+</style>
+</head>
+
+<body>
+
+<!-- ================= PANTALLA DE INICIO ================= -->
+<section id="inicio" class="pantalla activa">
+  <div class="tarjeta">
+    <h1>⚡ Física en Acción</h1>
+    <h2>El Reto de las Fuerzas</h2>
+    <p>
+      Ayuda a Nova, la exploradora científica, a superar tres niveles usando las
+      fuerzas y las Leyes de Newton. Aplica la fuerza correcta, responde retos
+      y llega a la meta.
+    </p>
+
+    <div class="panel-fisica">
+      <p><strong>Recuerda:</strong> una fuerza puede cambiar el movimiento de un objeto.</p>
+      <p class="formula">F = m × a</p>
+      <p>Fuerza (N) = masa (kg) × aceleración (m/s²)</p>
+    </div>
+
+    <button class="boton" onclick="mostrarPantalla('instrucciones')">▶ Comenzar</button>
+    <button class="boton amarillo" onclick="alternarSonido()">🔊 Sonido: ON</button>
+  </div>
+</section>
+
+<!-- ================= INSTRUCCIONES ================= -->
+<section id="instrucciones" class="pantalla">
+  <div class="tarjeta">
+    <h2>📋 Instrucciones</h2>
+    <ul class="lista">
+      <li>Usa las flechas del teclado o los botones táctiles para mover a Nova.</li>
+      <li>En el nivel 1, elige la fuerza adecuada para mover cajas de distinta masa.</li>
+      <li>En el nivel 2, responde retos sobre las tres Leyes de Newton.</li>
+      <li>En el nivel 3, aplica todo lo aprendido y evita obstáculos.</li>
+      <li>Cada respuesta correcta suma puntos; las incorrectas restan 10 puntos.</li>
+      <li>Llega a la meta para completar cada nivel.</li>
+    </ul>
+    <button class="boton verde" onclick="iniciarJuego()">🚀 Jugar</button>
+    <button class="boton" onclick="mostrarPantalla('inicio')">⬅ Regresar</button>
+  </div>
+</section>
+
+<!-- ================= JUEGO ================= -->
+<section id="juego" class="pantalla">
+  <div class="tarjeta">
+    <div class="marcador">
+      <span class="chip">Nivel: <span id="nivelActual">1</span>/3</span>
+      <span class="chip">Puntos: <span id="puntos">0</span></span>
+      <span class="chip">Reto: <span id="retoActual">1</span>/<span id="retosTotales">5</span></span>
+      <button class="boton amarillo" onclick="alternarSonido()">🔊</button>
+      <button class="boton rojo" onclick="reiniciarJuego()">↺</button>
+    </div>
+
+    <div class="barra"><div id="barraProgreso" class="barra-interna"></div></div>
+    <canvas id="lienzo"></canvas>
+
+    <div class="controles">
+      <button class="boton-control" id="btnIzquierda">◀</button>
+      <button class="boton-control" id="btnDerecha">▶</button>
+      <button class="boton-control" id="btnSaltar">⤒</button>
+    </div>
+
+    <div id="zonaReto" class="oculto">
+      <h2 id="tituloReto">Reto de física</h2>
+      <p id="textoReto"></p>
+      <div id="opcionesReto" class="opciones"></div>
+      <div id="mensajeReto" class="mensaje"></div>
+      <button id="botonContinuar" class="boton oculto" onclick="continuarNivel()">Continuar ➡</button>
+    </div>
+
+    <div id="panelExplicacion" class="panel-fisica oculto">
+      <p id="textoExplicacion"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VICTORIA ================= -->
+<section id="victoria" class="pantalla">
+  <div class="tarjeta">
+    <h1>🏆 ¡Victoria!</h1>
+    <h2>Completaste los tres niveles</h2>
+    <p>Tu puntuación final fue:</p>
+    <p class="formula" id="puntuacionFinal">0 puntos</p>
+
+    <div class="panel-fisica">
+      <p><strong>Lo que aprendiste:</strong></p>
+      <ul class="lista">
+        <li>La primera ley de Newton explica la inercia: un objeto mantiene su estado de movimiento si no hay fuerza neta.</li>
+        <li>La segunda ley relaciona fuerza, masa y aceleración: \(F = m \times a\).</li>
+        <li>La tercera ley establece que toda acción tiene una reacción de igual magnitud y dirección opuesta.</li>
+      </ul>
+    </div>
+
+    <button class="boton verde" onclick="reiniciarJuego()">🔁 Volver a jugar</button>
+    <button class="boton" onclick="mostrarPantalla('inicio')">🏠 Inicio</button>
+  </div>
+</section>
+
+<!-- JavaScript: lógica completa del videojuego -->
+<script>
+/* =========================================================
+   FÍSICA EN ACCIÓN: EL RETO DE LAS FUERZAS
+   Videojuego educativo de Física para bachillerato.
+   ========================================================= */
+
+// ---------- Variables principales ----------
+const canvas = document.getElementById("lienzo");
+const ctx = canvas.getContext("2d");
+
+let pantallaActual = "inicio";
+let nivel = 1;
+let reto = 0;
+let puntos = 0;
+let sonidoActivo = true;
+
+let jugador = {x:50, y:0, vy:0, enSuelo:true};
+let cajas = [];
+let obstaculos = [];
+let meta = {x:0, y:0};
+let teclas = {};
+let juegoActivo = false;
+let animacionId = null;
+
+// Ajusta el tamaño del lienzo según la pantalla
+function ajustarLienzo(){
+  const ancho = canvas.parentElement.clientWidth;
+  canvas.width = ancho;
+  canvas.height = Math.min(window.innerHeight * 0.55, 480);
+}
+
+window.addEventListener("resize", ajustarLienzo);
+
+// ---------- Sonidos generados con Web Audio ----------
+let contextoAudio = null;
+
+function reproducirSonido(frecuencia, duracion, tipo="sine"){
+  if(!sonidoActivo) return;
+
+  try{
+    if(!contextoAudio){
+      contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    const oscilador = contextoAudio.createOscillator();
+    const ganancia = contextoAudio.createGain();
+
+    oscilador.type = tipo;
+    oscilador.frequency.value = frecuencia;
+    ganancia.gain.value = 0.08;
+
+    oscilador.connect(ganancia);
+    ganancia.connect(contextoAudio.destination);
+
+    oscilador.start();
+    oscilador.frequency.exponentialRampToValueAtTime(
+      frecuencia * 0.5,
+      contextoAudio.currentTime + duracion
+    );
+
+    ganancia.gain.exponentialRampToValueAtTime(
+      0.001,
+      contextoAudio.currentTime + duracion
+    );
+
+    oscilador.stop(contextoAudio.currentTime + duracion);
+  }catch(error){
+    // Si el navegador bloquea el audio, el juego sigue funcionando.
+  }
+}
+
+function alternarSonido(){
+  sonidoActivo = !sonidoActivo;
+  document.querySelectorAll(".boton.amarillo").forEach(boton=>{
+    boton.textContent = sonidoActivo ? "🔊 Sonido: ON" : "🔇 Sonido: OFF";
+  });
+}
+
+// ---------- Navegación entre pantallas ----------
+function mostrarPantalla(id){
+  document.querySelectorAll(".pantalla").forEach(seccion=>{
+    seccion.classList.remove("activa");
+  });
+
+  document.getElementById(id).classList.add("activa");
+  pantallaActual = id;
+
+  if(id !== "juego" && animacionId){
+    cancelAnimationFrame(animacionId);
+    animacionId = null;
+    juegoActivo = false;
+  }
+}
+
+// ---------- Retos y preguntas ----------
+const retos = {
+  1:[
+    {
+      titulo:"Reto 1: Fuerza y masa",
+      texto:"Una caja de 2 kg necesita acelerar a 3 m/s². ¿Qué fuerza horizontal debes aplicar?",
+      opciones:["3 N","6 N","12 N","0.67 N"],
+      correcta:1,
+      explicacion:"Usando F = m × a: F = 2 kg × 3 m/s² = 6 N. A mayor masa, se necesita mayor fuerza para lograr la misma aceleración."
+    },
+    {
+      titulo:"Reto 2: Segunda ley de Newton",
+      texto:"Aplicas una fuerza neta de 20 N a un objeto de 4 kg. ¿Cuál es su aceleración?",
+      opciones:["5 m/s²","80 m/s²","0.2 m/s²","16 m/s²"],
+      correcta:0,
+      explicacion:"De F = m × a se obtiene a = F / m. Por lo tanto, a = 20 N / 4 kg = 5 m/s²."
+    },
+    {
+      titulo:"Reto 3: Inercia",
+      texto:"Un carrito se mueve a velocidad constante sobre una superficie sin fricción. Si dejas de aplicar fuerza, ¿qué ocurre?",
+      opciones:["Se detiene de inmediato","Acelera hacia atrás","Continúa moviéndose a velocidad constante","Aumenta su masa"],
+      correcta:2,
+      explicacion:"Según la primera ley de Newton, si la fuerza neta es cero, un objeto en movimiento mantiene su velocidad constante. Esto se relaciona con la inercia."
+    },
+    {
+      titulo:"Reto 4: Elección de fuerza",
+      texto:"Tienes dos cajas: una de 1 kg y otra de 5 kg. Para que ambas tengan la misma aceleración, ¿cuál necesita mayor fuerza?",
+      opciones:["La de 1 kg","La de 5 kg","Ambas necesitan la misma fuerza","Ninguna puede moverse"],
+      correcta:1,
+      explicacion:"Con la misma aceleración, F = m × a indica que el objeto con mayor masa requiere mayor fuerza neta."
+    },
+    {
+      titulo:"Reto 5: Fuerza neta",
+      texto:"Una persona empuja una caja con 30 N hacia la derecha y otra fuerza de 10 N actúa hacia la izquierda. ¿Cuál es la fuerza neta?",
+      opciones:["40 N a la derecha","20 N a la derecha","20 N a la izquierda","0 N"],
+      correcta:1,
+      explicacion:"Las fuerzas opuestas se restan: 30 N - 10 N = 20 N hacia la derecha. La fuerza neta es la suma vectorial de todas las fuerzas."
+    }
+  ],
+
+  2:[
+    {
+      titulo:"Reto 1: Primera ley",
+      texto:"¿Qué describe la primera ley de Newton?",
+      opciones:["La acción y reacción","La inercia y el equilibrio","La relación entre masa y volumen","La conservación de la energía"],
+      correcta:1,
+      explicacion:"La primera ley establece que un objeto permanece en reposo o en movimiento rectilíneo uniforme si la fuerza neta sobre él es cero."
+    },
+    {
+      titulo:"Reto 2: Segunda ley",
+      texto:"¿Cuál es la expresión correcta de la segunda ley de Newton?",
+      opciones:["F = m / a","F = m × a","a = F × m","m = F × a"],
+      correcta:1,
+      explicacion:"La segunda ley dice que la fuerza neta es igual a la masa multiplicada por la aceleración: F = m × a."
+    },
+    {
+      titulo:"Reto 3: Tercera ley",
+      texto:"Cuando Nova empuja una pared con 50 N, ¿qué fuerza recibe Nova de la pared?",
+      opciones:["0 N","25 N en la misma dirección","50 N en dirección opuesta","100 N en dirección opuesta"],
+      correcta:2,
+      explicacion:"La tercera ley establece que la pared ejerce sobre Nova una fuerza de igual magnitud, 50 N, pero en dirección opuesta."
+    },
+    {
+      titulo:"Reto 4: Acción y reacción",
+      texto:"Un cohete expulsa gases hacia abajo. ¿Por qué se eleva?",
+      opciones:["Porque los gases lo empujan hacia arriba","Porque pierde masa","Porque la gravedad desaparece","Porque el aire lo jala hacia arriba"],
+      correcta:0,
+      explicacion:"El cohete ejerce una fuerza hacia abajo sobre los gases; los gases ejercen una fuerza de reacción hacia arriba sobre el cohete."
+    },
+    {
+      titulo:"Reto 5: Masa y aceleración",
+      texto:"Si duplicas la masa de un objeto y mantienes la misma fuerza neta, ¿qué ocurre con su aceleración?",
+      opciones:["Se duplica","Se reduce a la mitad","No cambia","Se vuelve cero"],
+      correcta:1,
+      explicacion:"Como a = F / m, si la masa se duplica y la fuerza permanece igual, la aceleración se reduce a la mitad."
+    }
+  ],
+
+  3:[
+    {
+      titulo:"Reto final 1: Fuerza necesaria",
+      texto:"Un carrito de 8 kg debe acelerar a 2.5 m/s². ¿Qué fuerza neta se requiere?",
+      opciones:["3.2 N","10 N","20 N","16 N"],
+      correcta:2,
+      explicacion:"F = m × a = 8 kg × 2.5 m/s² = 20 N."
+    },
+    {
+      titulo:"Reto final 2: Inercia y frenado",
+      texto:"Un objeto en movimiento se detiene. ¿Qué debe haber ocurrido?",
+      opciones:["No actuó ninguna fuerza","Actuó una fuerza neta diferente de cero","Aumentó su masa","La gravedad se anuló"],
+      correcta:1,
+      explicacion:"Para cambiar el estado de movimiento de un objeto debe existir una fuerza neta. El frenado implica una aceleración opuesta al movimiento."
+    },
+    {
+      titulo:"Reto final 3: Acción y reacción",
+      texto:"Nova empuja una caja con 40 N hacia adelante. ¿Cuál es la fuerza de reacción?",
+      opciones:["40 N de la caja sobre Nova, hacia atrás","40 N de Nova sobre la caja, hacia adelante","80 N hacia arriba","0 N"],
+      correcta:0,
+      explicacion:"La caja ejerce sobre Nova una fuerza de 40 N en dirección opuesta. Acción y reacción actúan sobre cuerpos distintos."
+    },
+    {
+      titulo:"Reto final 4: Cálculo de aceleración",
+      texto:"Una fuerza neta de 45 N actúa sobre un objeto de 9 kg. ¿Cuál es su aceleración?",
+      opciones:["0.2 m/s²","5 m/s²","405 m/s²","9 m/s²"],
+      correcta:1,
+      explicacion:"a = F / m = 45 N / 9 kg = 5 m/s²."
+    },
+    {
+      titulo:"Reto final 5: Movimiento y fuerzas",
+      texto:"Si la fuerza neta sobre un objeto es cero, ¿qué puede afirmarse?",
+      opciones:["Siempre está en reposo","Su velocidad necesariamente aumenta","Su velocidad puede permanecer constante","Siempre se detiene"],
+      correcta:2,
+      explicacion:"Con fuerza neta cero, la aceleración es cero. El objeto puede estar en reposo o moverse con velocidad constante."
+    }
+  ]
+};
+
+// ---------- Inicio del juego ----------
+function iniciarJuego(){
+  nivel = 1;
+  reto = 0;
+  puntos = 0;
+  actualizarMarcador();
+  cargarNivel();
+  mostrarPantalla("juego");
+  ajustarLienzo();
+  iniciarBucle();
+}
+
+function reiniciarJuego(){
+  if(animacionId){
+    cancelAnimationFrame(animacionId);
+    animacionId = null;
+  }
+  iniciarJuego();
+}
+
+function actualizarMarcador(){
+  document.getElementById("nivelActual").textContent = nivel;
+  document.getElementById("puntos").textContent = puntos;
+  document.getElementById("retoActual").textContent = Math.min(reto + 1, retos[nivel].length);
+  document.getElementById("retosTotales").textContent = retos[nivel].length;
+
+  const progreso = ((reto) / retos[nivel].length) * 100;
+  document.getElementById("barraProgreso").style.width = progreso + "%";
+}
+
+// ---------- Construcción de niveles ----------
+function cargarNivel(){
+  reto = 0;
+  jugador = {x:50, y:0, vy:0, enSuelo:true};
+  cajas = [];
+  obstaculos = [];
+  juegoActivo = true;
+
+  const ancho = canvas.width || 800;
+  const alto = canvas.height || 400;
+
+  meta = {x:ancho - 70, y:alto - 90};
+
+  if(nivel === 1){
+    cajas = [
+      {x:220, y:alto - 100, masa:2, fuerza:0, resuelta:false},
+      {x:420, y:alto - 100, masa:4, fuerza:0, resuelta:false},
+      {x:620, y:alto - 100, masa:6, fuerza:0, resuelta:false}
+    ];
+  }
+
+  if(nivel === 2){
+    obstaculos = [
+      {x:300, y:alto - 80, ancho:35, alto:55},
+      {x:520, y:alto - 80, ancho:35, alto:55},
+      {x:700, y:alto - 80, ancho:35, alto:55}
+    ];
+  }
+
+  if(nivel === 3){
+    obstaculos = [
+      {x:260, y:alto - 80, ancho:35, alto:55},
+      {x:430, y:alto - 80, ancho:35, alto:55},
+      {x:600, y:alto - 80, ancho:35, alto:55}
+    ];
+
+    cajas = [
+      {x:330, y:alto - 100, masa:3, fuerza:0, resuelta:false}
+    ];
+  }
+
+  actualizarMarcador();
+  ocultarReto();
+}
+
+// ---------- Retos interactivos ----------
+function mostrarReto(){
+  juegoActivo = false;
+
+  const datos = retos[nivel][reto];
+
+  document.getElementById("zonaReto").classList.remove("oculto");
+  document.getElementById("tituloReto").textContent = datos.titulo;
+  document.getElementById("textoReto").textContent = datos.texto;
+
+  const contenedor = document.getElementById("opcionesReto");
+  contenedor.innerHTML = "";
+
+  datos.opciones.forEach((opcion, indice)=>{
+    const boton = document.createElement("button");
+    boton.className = "opcion";
+    boton.textContent = opcion;
+    boton.onclick = ()=> responderReto(indice, boton);
+    contenedor.appendChild(boton);
+  });
+
+  document.getElementById("mensajeReto").textContent = "";
+  document.getElementById("mensajeReto").className = "mensaje";
+  document.getElementById("botonContinuar").classList.add("oculto");
+  document.getElementById("panelExplicacion").classList.add("oculto");
+}
+
+function responderReto(indice, boton){
+  const datos = retos[nivel][reto];
+  const mensaje = document.getElementById("mensajeReto");
+  const botones = document.querySelectorAll("#opcionesReto .opcion");
+
+  botones.forEach(elemento=>{
+    elemento.disabled = true;
+  });
+
+  if(indice === datos.correcta){
+    boton.classList.add("correcta");
+    puntos += 20;
+    mensaje.textContent = "¡Correcto! +20 puntos";
+    mensaje.className = "mensaje correcto";
+    reproducirSonido(880, .25);
+  }else{
+    boton.classList.add("incorrecta");
+    botones[datos.correcta].classList.add("correcta");
+    puntos = Math.max(0, puntos - 10);
+    mensaje.textContent = "Respuesta incorrecta. -10 puntos";
+    mensaje.className = "mensaje incorrecto";
+    reproducirSonido(180, .35, "square");
+  }
+
+  document.getElementById("textoExplicacion").innerHTML =
+    "<strong>Explicación física:</strong> " + datos.explicacion;
+
+  document.getElementById("panelExplicacion").classList.remove("oculto");
+  document.getElementById("botonContinuar").classList.remove("oculto");
+  actualizarMarcador();
+}
+
+function continuarNivel(){
+  reto++;
+
+  if(reto < retos[nivel].length){
+    actualizarMarcador();
+    ocultarReto();
+    juegoActivo = true;
+  }else{
+    if(nivel < 3){
+      nivel++;
+      cargarNivel();
+      mostrarMensajeNivel();
+    }else{
+      terminarJuego();
+    }
+  }
+}
+
+function mostrarMensajeNivel(){
+  const mensaje = document.getElementById("mensajeReto");
+  const zona = document.getElementById("zonaReto");
+
+  zona.classList.remove("oculto");
+  document.getElementById("tituloReto").textContent = "¡Nivel " + nivel + " completado!";
+  document.getElementById("textoReto").textContent = "Has avanzado al siguiente nivel. Prepárate para un nuevo reto de Física.";
+  document.getElementById("opcionesReto").innerHTML = "";
+  document.getElementById("panelExplicacion").classList.add("oculto");
+  document.getElementById("botonContinuar").classList.remove("oculto");
+
+  mensaje.textContent = "Puntos acumulados: " + puntos;
+  mensaje.className = "mensaje correcto";
+  reproducirSonido(660, .3);
+}
+
+function ocultarReto(){
+  document.getElementById("zonaReto").classList.add("oculto");
+  document.getElementById("panelExplicacion").classList.add("oculto");
+}
+
+function terminarJuego(){
+  juegoActivo = false;
+
+  if(animacionId){
+    cancelAnimationFrame(animacionId);
+    animacionId = null;
+  }
+
+  document.getElementById("puntuacionFinal").textContent = puntos + " puntos";
+  mostrarPantalla("victoria");
+  reproducirSonido(880, .5);
+}
+
+// ---------- Controles ----------
+document.addEventListener("keydown", evento=>{
+  teclas[evento.key] = true;
+
+  if(["ArrowLeft","ArrowRight","ArrowUp"," "].includes(evento.key)){
+    evento.preventDefault();
+  }
+});
+
+document.addEventListener("keyup", evento=>{
+  teclas[evento.key] = false;
+});
+
+function presionarControl(direccion, estado){
+  if(direccion === "izquierda") teclas["ArrowLeft"] = estado;
+  if(direccion === "derecha") teclas["ArrowRight"] = estado;
+  if(direccion === "saltar") teclas["ArrowUp"] = estado;
+}
+
+const botonIzquierda = document.getElementById("btnIzquierda");
+const botonDerecha = document.getElementById("btnDerecha");
+const botonSaltar = document.getElementById("btnSaltar");
+
+["touchstart","mousedown"].forEach(evento=>{
+  botonIzquierda.addEventListener(evento, ()=>presionarControl("izquierda", true));
+  botonDerecha.addEventListener(evento, ()=>presionarControl("derecha", true));
+  botonSaltar.addEventListener(evento, ()=>presionarControl("saltar", true));
+});
+
+["touchend","touchcancel","mouseup","mouseleave"].forEach(evento=>{
+  botonIzquierda.addEventListener(evento, ()=>presionarControl("izquierda", false));
+  botonDerecha.addEventListener(evento, ()=>presionarControl("derecha", false));
+  botonSaltar.addEventListener(evento, ()=>presionarControl("saltar", false));
+});
+
+// ---------- Bucle principal ----------
+function iniciarBucle(){
+  if(animacionId) cancelAnimationFrame(animacionId);
+  bucle();
+}
+
+function bucle(){
+  if(pantallaActual !== "juego") return;
+
+  actualizar();
+  dibujar();
+
+  animacionId = requestAnimationFrame(bucle);
+}
+
+function actualizar(){
+  if(!juegoActivo) return;
+
+  const velocidad = 4;
+  const gravedad = 0.55;
+  const fuerzaSalto = -11;
+
+  if(teclas["ArrowLeft"]){
+    jugador.x -= velocidad;
+    if(jugador.x < 10) jugador.x = 10;
+  }
+
+  if(teclas["ArrowRight"]){
+    jugador.x += velocidad;
+    if(jugador.x > canvas.width - 40) jugador.x = canvas.width - 40;
+  }
+
+  if(teclas["ArrowUp"] && jugador.enSuelo){
+    jugador.vy = fuerzaSalto;
+    jugador.enSuelo = false;
+    reproducirSonido(520, .15);
+  }
+
+  jugador.vy += gravedad;
+  jugador.y += jugador.vy;
+
+  const suelo = canvas.height - 70;
+
+  if(jugador.y >= suelo){
+    jugador.y = suelo;
+    jugador.vy = 0;
+    jugador.enSuelo = true;
+  }
+
+  // Colisiones con obstáculos
+  for(const obstaculo of obstaculos){
+    const jugadorAbajo = jugador.y + 45;
+    const jugadorDerecha = jugador.x + 30;
+
+    const colisiona =
+      jugadorDerecha > obstaculo.x &&
+      jugador.x < obstaculo.x + obstaculo.ancho &&
+      jugadorAbajo > obstaculo.y &&
+      jugador.y < obstaculo.y + obstaculo.alto;
+
+    if(colisiona){
+      puntos = Math.max(0, puntos - 5);
+      jugador.x = Math.max(10, obstaculo.x - 40);
+      reproducirSonido(150, .2, "square");
+      actualizarMarcador();
+    }
+  }
+
+  // Zonas de reto
+  if(nivel === 1){
+    for(const caja of cajas){
+      if(!caja.resuelta && Math.abs(jugador.x - caja.x) < 45){
+        abrirRetoCaja(caja);
+        break;
+      }
+    }
+  }
+
+  if(nivel === 2 || nivel === 3){
+    const zonaRetoX = canvas.width - 140;
+
+    if(jugador.x > zonaRetoX){
+      mostrarReto();
+    }
+  }
+
+  if(nivel === 3){
+    for(const caja of cajas){
+      if(!caja.resuelta && Math.abs(jugador.x - caja.x) < 45){
+        abrirRetoCaja(caja);
+        break;
+      }
+    }
+  }
+}
+
+function abrirRetoCaja(caja){
+  const datos = retos[nivel][reto];
+  mostrarReto();
+  caja.resuelta = true;
+}
+
+// ---------- Dibujo ----------
+function dibujar(){
+  const ancho = canvas.width;
+  const alto = canvas.height;
+  const suelo = alto - 70;
+
+  ctx.clearRect(0,0,ancho,alto);
+
+  // Fondo
+  const cielo = ctx.createLinearGradient(0,0,0,alto);
+  cielo.addColorStop(0,"#0b1220");
+  cielo.addColorStop(1,"#1e3c72");
+  ctx.fillStyle = cielo;
+  ctx.fillRect(0,0,ancho,alto);
+
+  // Estrellas
+  ctx.fillStyle = "rgba(255,255,255,.5)";
+  for(let i=0; i<35; i++){
+    const x = (i * 97) % ancho;
+    const y = (i * 53) % (alto - 120);
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  // Suelo
+  ctx.fillStyle = "#22c55e";
+  ctx.fillRect(0, suelo, ancho, 70);
+
+  ctx.fillStyle = "rgba(0,0,0,.25)";
+  ctx.fillRect(0, suelo, ancho, 8);
+
+  // Meta
+  ctx.fillStyle = "#facc15";
+  ctx.fillRect(meta.x, meta.y, 16, 70);
+
+  ctx.fillStyle = "#ef4444";
+  ctx.beginPath();
+  ctx.moveTo(meta.x + 16, meta.y);
+  ctx.lineTo(meta.x + 70, meta.y + 18);
+  ctx.lineTo(meta.x + 16, meta.y + 36);
+  ctx.closePath();
+  ctx.fill();
+
+  // Cajas
+  cajas.forEach(caja=>{
+    ctx.fillStyle = "#f97316";
+    ctx.fillRect(caja.x, caja.y, 50, 50);
+
+    ctx.fillStyle = "#111";
+    ctx.font = "bold 14px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(caja.masa + " kg", caja.x + 25, caja.y + 30);
+  });
+
+  // Obstáculos
+  obstaculos.forEach(obstaculo=>{
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(obstaculo.x, obstaculo.y, obstaculo.ancho, obstaculo.alto);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 16px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("!", obstaculo.x + obstaculo.ancho/2, obstaculo.y + 33);
+  });
+
+  // Personaje Nova
+  const x = jugador.x;
+  const y = jugador.y;
+
+  ctx.fillStyle = "#00d4ff";
+  ctx.beginPath();
+  ctx.arc(x + 15, y + 12, 12, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#7b2ff7";
+  ctx.fillRect(x, y + 24, 30, 22);
+
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(x + 4, y + 46, 8, 12);
+  ctx.fillRect(x + 18, y + 46, 8, 12);
+
+  // Texto del nivel
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 18px Arial";
+  ctx.textAlign = "left";
+  ctx.fillText("Nivel " + nivel, 15, 30);
+
+  const textos = {
+    1:"Empuja las cajas y aplica F = m × a",
+    2:"Responde los retos de las Leyes de Newton",
+    3:"Reto final: aplica fuerzas y evita obstáculos"
+  };
+
+  ctx.font = "14px Arial";
+  ctx.fillText(textos[nivel], 15, 52);
+}
+
+// ---------- Inicialización ----------
+ajustarLienzo();
+cargarNivel();
+</script>
+</body>
+</html>
